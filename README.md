@@ -34,6 +34,7 @@ py car_radio.pyw
 
 - **Hover** over the icon to show the radio. Move the mouse away to hide it. The music keeps playing.
 - **Click** the icon to keep the radio open. Click **–** (top right) to shrink it back to the icon.
+- **Power** (bottom-right of the icon) turns the radio on or off without opening it.
 - **Drag** the icon to move it. It remembers where you put it.
 - **Close** it from the taskbar: right-click → Close window.
 

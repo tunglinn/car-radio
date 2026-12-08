@@ -18,16 +18,23 @@ JS = r"""
     html, body { background: #1c1c1c !important; }
     .unit { position: fixed; left: 0; top: 0; width: 660px !important; border-radius: 0; box-shadow: none; }
     .hint { display: none; }
-    [data-crw=icon] .unit, [data-crw=icon] #crw-pin, #crw-icon { visibility: hidden; }
-    [data-crw=icon] #crw-icon { visibility: visible; }
+    [data-crw=icon] .unit, [data-crw=icon] #crw-pin, #crw-icon, #crw-power { visibility: hidden; }
+    [data-crw=icon] #crw-icon, [data-crw=icon] #crw-power { visibility: visible; }
     #crw-icon { position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: pointer; }
+    #crw-power { position: fixed; right: 3px; bottom: 3px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+      display: grid; place-items: center; background: #000c; color: #999; cursor: pointer; }
+    html:has(#pwr.on) #crw-power { color: #ffb347; filter: drop-shadow(0 0 3px #ff9d1f); } /* lit when the radio is on */
     #crw-pin { position: fixed; top: 3px; right: 6px; z-index: 1; padding: 0 6px; border: 0; background: none; color: #999; font-size: 13px; cursor: pointer; }
     #crw-pin:hover { color: #ffb347; }
     [data-crw=peek] #crw-pin::after { content: "⤢"; }
     [data-crw=open] #crw-pin::after { content: "–"; }`;
   const icon = document.createElement("img"); icon.id = "crw-icon"; icon.src = "icon-192.png"; icon.draggable = false; icon.title = "Car Radio";
   const pin = document.createElement("button"); pin.id = "crw-pin";
-  document.head.append(css); document.body.append(icon, pin);
+  // Power button on the icon: presses the radio's own power button, so it plays without opening.
+  const power = document.createElement("button"); power.id = "crw-power"; power.title = "Power";
+  power.append(document.getElementById("pwr").querySelector("svg").cloneNode(true));
+  power.onclick = () => document.getElementById("pwr").click();
+  document.head.append(css); document.body.append(icon, power, pin);
   const unit = document.querySelector(".unit"), root = document.documentElement;
 
   // Icon position is remembered between runs; first run puts it near the bottom-right corner.
@@ -70,7 +77,10 @@ JS = r"""
   };
 
   // Rest on the icon to peek; leave the peek to collapse. The delays stop it flickering.
-  root.addEventListener("mouseenter", () => { clearTimeout(leave); if (mode === "icon") dwell = setTimeout(() => set("peek"), 400); });
+  // Peek starts from the icon image only, so hovering the power button doesn't open the radio.
+  icon.addEventListener("mouseenter", () => { if (mode === "icon") dwell = setTimeout(() => set("peek"), 400); });
+  icon.addEventListener("mouseleave", () => clearTimeout(dwell));
+  root.addEventListener("mouseenter", () => clearTimeout(leave));
   root.addEventListener("mouseleave", () => { clearTimeout(dwell); if (mode === "peek") leave = setTimeout(() => set("icon"), 500); });
 
   // Refit when the radio's height changes (its layout changes with the window size).
