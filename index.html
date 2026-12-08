@@ -27,6 +27,8 @@
   .tick.major { height: 14px; top: 24px; opacity: 1; }
   .label { position: absolute; left: var(--p); top: 8px; font-size: 11px; transform: translateX(-50%); text-shadow: 0 0 4px #ff9d1f; }
   .dot { position: absolute; left: var(--p); top: 44px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .dot.xmas { top: 42px; width: 8px; height: 10px; margin-left: -4px; border-radius: 0; background: #3c3; opacity: 1; filter: drop-shadow(0 0 2px #3c3);
+    clip-path: polygon(50% 0, 75% 35%, 65% 35%, 90% 70%, 60% 70%, 60% 100%, 40% 100%, 40% 70%, 10% 70%, 35% 35%, 25% 35%); } /* christmas tree */
   .needle { position: absolute; left: var(--p); top: 4px; bottom: 30px; width: 2px; margin-left: -1px; background: #ff3b2f; box-shadow: 0 0 6px #ff3b2f; transition: left .08s, top .08s; }
   .readout { position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; justify-content: space-between; align-items: baseline;
     font-family: "Courier New", monospace; font-size: 15px; text-shadow: 0 0 6px #ff9d1f; white-space: nowrap; }
@@ -78,6 +80,7 @@
     .tick.major { top: calc(100% - var(--p)); left: 30px; width: 14px; height: 1px; }
     .label { top: calc(100% - var(--p)); left: 6px; transform: translateY(-50%); }
     .dot { top: calc(100% - var(--p)); left: 50px; margin: -2px 0 0; }
+    .dot.xmas { top: calc(100% - var(--p)); left: 48px; margin: -5px 0 0; }
     .needle { top: calc(100% - var(--p)); left: 4px; width: 56px; bottom: auto; height: 2px; margin: -1px 0 0; }
     .readout { left: 64px; right: 8px; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; align-items: center; text-align: center; white-space: normal; }
     .readout #freq { font-size: 22px; margin-bottom: 8px; }
@@ -107,10 +110,14 @@
 <script>
 // Your stations, placed at their real FM frequencies.
 var STATIONS = [
+  { f: 89.5, name: "SomaFM Christmas Rocks!", url: "https://ice6.somafm.com/xmasrocks-128-mp3" }, // internet-only; frequency made up
   { f: 91.1, name: "Hard Rock Heaven", url: "https://hydra.cdnstream.com/1521_128" }, // internet-only; frequency made up
   { f: 94.9, name: "Super 94.9 Cuenca", url: "https://dattavolt.com/8028/stream" },
   { f: 96.3, name: "WRock Cebu", url: "https://wrockceb-iradioph.radioca.st/stream" },
+  { f: 98.1, name: "181.FM Christmas Rock", url: "https://listen.181fm.com/181-xrock_128k.mp3" }, // internet-only; frequency made up
   { f: 100.7, name: "ICRT Taiwan", url: "https://n27a-eu.rcs.revma.com/nkdfurztxp3vv" },
+  { f: 102.5, name: "OUI FM Christmas Rock", url: "https://ouifmnoel.ice.infomaniak.ch/ouifmnoel-128.mp3" }, // internet-only; frequency made up
+  { f: 103.9, name: "RADIO BOB! Christmas Rock", url: "https://streams.radiobob.de/bob-christmas/mp3-192/mediaplayer" }, // internet-only; frequency made up
   { f: 105.7, name: "Triple J Sydney", url: "https://mediaserviceslive.akamaized.net/hls/live/2038308/triplejnsw/master.m3u8" }
 ];
 STATIONS.sort(function (a, b) { return a.f - b.f; }); // seek relies on this order
@@ -139,7 +146,7 @@ for (var f = LO; f <= HI; f++) {
 }
 STATIONS.forEach(function (s) {
   var d = document.createElement("div");
-  d.className = "dot"; d.style.setProperty("--p", pct(s.f) + "%");
+  d.className = /christmas/i.test(s.name) ? "dot xmas" : "dot"; d.style.setProperty("--p", pct(s.f) + "%");
   dial.appendChild(d);
 });
 
