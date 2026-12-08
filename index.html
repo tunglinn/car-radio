@@ -9,8 +9,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Car Radio">
 <title>Car Radio</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext x=%2750%27 y=%2750%27 text-anchor=%27middle%27 dominant-baseline=%27central%27 font-size=%2785%27%3E📻%3C/text%3E%3C/svg%3E">
 <style>
   :root { color-scheme: dark; --cap: 66px; }
@@ -89,13 +87,6 @@
     .readout span:last-child { margin-left: 0; }
     .lamp { top: 12px; right: 0; left: 64px; text-align: center; }
     .presets { grid-template-columns: repeat(3, 1fr); row-gap: 10px; }
-  }
-  /* Installed app: the radio is the whole window, like a widget. With the title bar hidden, drag the faceplate to move it. */ /* no-drag on the whole .knob: the .face label overlays the cap, and drag regions ignore pointer-events */
-  @media (display-mode: standalone), (display-mode: window-controls-overlay) {
-    .unit { width: 100vw; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; border-radius: 0; box-shadow: none;
-      padding-top: max(18px, env(titlebar-area-height, 0px)); app-region: drag; -webkit-app-region: drag; }
-    .dial, .knob, button { app-region: no-drag; -webkit-app-region: no-drag; }
-    .hint { display: none; }
   }
 </style>
 </head>
@@ -338,17 +329,8 @@ document.addEventListener("keydown", function (e) {
 audio.volume = vol;
 STATIONS.forEach(function (s) { if (Math.abs(s.f - freq) < 0.25) station = s; });
 refresh();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-// First launch of the installed desktop app: shrink the window to fit the radio.
-if (matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)").matches && matchMedia("(hover: hover)").matches && !load("sized", false)) {
-  save("sized", true);
-  addEventListener("resize", function fit() {
-    removeEventListener("resize", fit);
-    var u = document.querySelector(".unit"); u.style.minHeight = "0";
-    resizeTo(outerWidth, u.offsetHeight + outerHeight - innerHeight); u.style.minHeight = "";
-  });
-  resizeTo(660 + outerWidth - innerWidth, outerHeight);
-}
+// The PWA was removed: unregister the service worker browsers installed for it. Safe to delete this line in a few months.
+if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
 </script>
 </body>
 </html>
