@@ -90,11 +90,11 @@
     .lamp { top: 12px; right: 0; left: 64px; text-align: center; }
     .presets { grid-template-columns: repeat(3, 1fr); row-gap: 10px; }
   }
-  /* Installed app: the radio is the whole window, like a widget. With the title bar hidden, drag the faceplate to move it. */
+  /* Installed app: the radio is the whole window, like a widget. With the title bar hidden, drag the faceplate to move it. */ /* no-drag on the whole .knob: the .face label overlays the cap, and drag regions ignore pointer-events */
   @media (display-mode: standalone), (display-mode: window-controls-overlay) {
     .unit { width: 100vw; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; border-radius: 0; box-shadow: none;
       padding-top: max(18px, env(titlebar-area-height, 0px)); app-region: drag; -webkit-app-region: drag; }
-    .dial, .cap, button { app-region: no-drag; -webkit-app-region: no-drag; }
+    .dial, .knob, button { app-region: no-drag; -webkit-app-region: no-drag; }
     .hint { display: none; }
   }
 </style>
